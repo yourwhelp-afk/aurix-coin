@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Earn Coins</title>
+
+  <style>
+    body{
+      margin:0;
+      padding:0;
+      font-family:Arial;
+      background:linear-gradient(135deg,#0f0f1a,#141428);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+      color:white;
+    }
+
+    .container{
+      width:400px;
+      background:rgba(28,28,46,0.95);
+      padding:25px;
+      border-radius:20px;
+      box-shadow:0 0 40px rgba(255,215,0,0.3);
+      text-align:center;
+    }
+
+    h2{ margin-bottom:20px; }
+
+    .card{
+      background:#1c1c2e;
+      padding:15px;
+      border-radius:15px;
+      margin-bottom:15px;
+    }
+
+    .btn{
+      margin-top:10px;
+      padding:10px;
+      width:100%;
+      border:none;
+      border-radius:10px;
+      background:#FFD700;
+      font-weight:bold;
+      cursor:pointer;
+    }
+
+    .btn:hover{ opacity:0.9; }
+
+    .back-btn{
+      margin-top:10px;
+      display:inline-block;
+      padding:10px 20px;
+      background:#FFD700;
+      color:black;
+      border-radius:10px;
+      text-decoration:none;
+      font-weight:bold;
+    }
+
+    input{
+      width:100%;
+      padding:10px;
+      border-radius:10px;
+      border:none;
+      margin-top:8px;
+      text-align:center;
+    }
+
+    .coins{
+      margin-bottom:15px;
+      font-size:18px;
+      color:#FFD700;
+    }
+    .top-back{
+  position: fixed;
+  top: 20px;
+  right: 20px;
+}
+
+.top-back button{
+  padding: 8px 15px;
+  border: none;
+  background: gold;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+  </style>
+</head>
+
+<body>
+  <div class="top-back">
+    <button onclick="window.location.href='dashboard.html'">
+      ← Dashboard
+    </button>
+  </div>
+<div class="container">
+  <h2>💰 Earn Coins</h2>
+
+  <div class="coins">Your Coins: <span id="coinBalance">0</span></div>
+
+  <!-- Daily Reward -->
+  <div class="card">
+    <h3>🎁 Daily Reward</h3>
+    <p>Claim 2 Coins every 24 hours</p>
+    <button class="btn" onclick="claimReward()">Claim Now</button>
+  </div>
+
+  <!-- Watch Ads -->
+  <div class="card">
+    <h3>📺 Watch & Earn</h3>
+    <p>Watch Ads & Earn 5 Coins</p>
+    <button class="btn" onclick="watchAd()">Watch Ad</button>
+  </div>
+
+  <a href="dashboard.html" class="back-btn">Back to Dashboard</a>
+</div>
+
+<script type="module">
+
+// 🔥 Firebase Import
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// 🔥 APNA FIREBASE CONFIG YAHA PASTE KARO
+const firebaseConfig = {
+  apiKey: "AIzaSyACkeZIRBAJ392wrFHZpN5tY3Ea2lHjcj4",
+  authDomain: "aurix-a7182.firebaseapp.com",
+  projectId: "aurix-a7182",
+  storageBucket: "aurix-a7182.firebasestorage.app",
+  messagingSenderId: "419818326053",
+  appId: "1:419818326053:web:1014b3833f045c0e4c17cc"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth();
+const db = getFirestore();
+
+let currentUser;
+let coins = 0;
+let lastClaim = 0;
+
+// 🔐 LOGIN CHECK
+onAuthStateChanged(auth, async (user)=>{
+  if(user){
+    currentUser = user;
+    loadUser();
+  }else{
+    window.location.href="index.html";
+  }
+});
+
+// 🔥 Load User Data
+async function loadUser(){
+  const userRef = doc(db,"users",currentUser.uid);
+  const snap = await getDoc(userRef);
+
+  if(snap.exists()){
+    coins = snap.data().coins || 0;
+    lastClaim = snap.data().lastClaim || 0;
+  }else{
+    await setDoc(userRef,{
+      coins:0,
+      lastClaim:0
+    });
+    coins = 0;
+  }
+
+  document.getElementById("coinBalance").innerText = coins;
+}
+
+// 💰 Update Coins
+async function updateCoins(amount){
+  coins += amount;
+  const userRef = doc(db,"users",currentUser.uid);
+
+  await updateDoc(userRef,{
+    coins:coins
+  });
+
+  document.getElementById("coinBalance").innerText = coins;
+}
+
+// 🎁 Daily Reward (24hr lock)
+window.claimReward = async function(){
+  const now = Date.now();
+  const hours24 = 24 * 60 * 60 * 1000;
+
+  if(now - lastClaim < hours24){
+    alert("Already claimed! Try after 24 hours.");
+    return;
+  }
+
+  lastClaim = now;
+
+  const userRef = doc(db,"users",currentUser.uid);
+
+  await updateDoc(userRef,{
+    coins: coins + 2,
+    lastClaim: now
+  });
+
+  coins += 2;
+  document.getElementById("coinBalance").innerText = coins;
+
+  alert("2 Coins Added Successfully!");
+}
+
+// 📺 Watch Ad
+window.watchAd = async function(){
+  alert("Ad Watched Successfully!");
+
+  await updateCoins(5);
+}
+
+</script>
+
+</body>
+</html>

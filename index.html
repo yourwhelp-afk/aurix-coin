@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AuriX Coin - Login</title>
+
+  <style>
+    body{
+      margin:0;
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .card{
+      width:380px;
+      padding:40px;
+      border-radius:20px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 0 40px rgba(255,215,0,0.4);
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    h2{
+      text-align:center;
+      color:#FFD700;
+      margin-bottom:25px;
+    }
+
+    input{
+      width:100%;
+      padding:12px;
+      margin:10px 0;
+      border-radius:10px;
+      border:none;
+      outline:none;
+      font-size:14px;
+    }
+
+    input:focus{
+      box-shadow:0 0 12px #FFD700;
+    }
+
+    button{
+      width:100%;
+      padding:14px;
+      margin-top:15px;
+      border:none;
+      border-radius:12px;
+      background: linear-gradient(90deg,#FFD700,#FFA500);
+      font-weight:bold;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    button:hover{
+      transform:scale(1.05);
+      box-shadow:0 0 15px #FFD700;
+    }
+
+    p{
+      text-align:center;
+      color:white;
+      margin-top:15px;
+    }
+
+    a{
+      color:#FFD700;
+      text-decoration:none;
+    }
+
+    @keyframes fadeIn{
+      from{opacity:0; transform:translateY(20px);}
+      to{opacity:1; transform:translateY(0);}
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>Login</h2>
+
+  <input type="email" id="email" placeholder="Email">
+  <input type="password" id="password" placeholder="Password">
+
+  <button onclick="login()">Login</button>
+
+  <p>Don't have account? <a href="register.html">Register</a></p>
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyACkeZIRBAJ392wrFHZpN5tY3Ea2lHjcj4",
+  authDomain: "aurix-a7182.firebaseapp.com",
+  projectId: "aurix-a7182",
+  storageBucket: "aurix-a7182.firebasestorage.app",
+  messagingSenderId: "419818326053",
+  appId: "1:419818326053:web:1014b3833f045c0e4c17cc"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+window.login = async function(){
+
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  if(!email || !password){
+    alert("All fields required");
+    return;
+  }
+
+  try{
+    const userCredential = await signInWithEmailAndPassword(auth,email,password);
+    const user = userCredential.user;
+
+    if(!user.emailVerified){
+      await sendEmailVerification(user);
+      alert("Email not verified. Verification link sent to your email.");
+      return;
+    }
+
+    alert("Login Successful 🔥");
+    window.location.href="dashboard.html";
+
+  }catch(error){
+    alert(error.message);
+  }
+
+}
+
+</script>
+
+</body>
+</html>

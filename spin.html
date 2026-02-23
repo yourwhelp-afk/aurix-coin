@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Spin & Win Ultra Pro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background: linear-gradient(-45deg,#0f2027,#203a43,#2c5364,#1c1c1c);
+  background-size: 400% 400%;
+  animation: gradientBG 10s ease infinite;
+}
+
+@keyframes gradientBG{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+.container{
+  text-align:center;
+  padding:30px;
+  border-radius:25px;
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(15px);
+  box-shadow:0 0 60px rgba(0,255,255,0.4);
+}
+
+h1{
+  color:white;
+  margin-bottom:20px;
+  text-shadow:0 0 20px cyan;
+}
+
+.arrow{
+  font-size:35px;
+  color:white;
+  margin-bottom:10px;
+}
+
+#wheel{
+  width:280px;
+  height:280px;
+  border-radius:50%;
+  border:10px solid gold;
+  background: conic-gradient(
+    #ff0000 0deg 60deg,
+    #00ff00 60deg 120deg,
+    #0000ff 120deg 180deg,
+    #ffff00 180deg 240deg,
+    #ff00ff 240deg 300deg,
+    #00ffff 300deg 360deg
+  );
+  box-shadow:0 0 40px gold, 0 0 80px orange inset;
+  transition: transform 5s cubic-bezier(.17,.67,.83,.67);
+}
+
+button{
+  margin-top:25px;
+  padding:15px 45px;
+  border:none;
+  border-radius:40px;
+  font-size:18px;
+  cursor:pointer;
+  background: linear-gradient(45deg,#ff00cc,#3333ff);
+  color:white;
+  letter-spacing:2px;
+  box-shadow:0 0 30px #ff00cc;
+  transition:0.3s;
+}
+
+button:hover{
+  transform:scale(1.15);
+  box-shadow:0 0 50px #00ffff;
+}
+
+.popup{
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%) scale(0);
+  background:#111;
+  padding:30px;
+  border-radius:20px;
+  color:white;
+  box-shadow:0 0 40px cyan;
+  transition:0.4s;
+}
+
+.popup.show{
+  transform:translate(-50%,-50%) scale(1);
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>🎡 SPIN & WIN</h1>
+  <div class="arrow">⬇</div>
+  <div id="wheel"></div>
+  <br>
+  <button onclick="spinWheel()">SPIN NOW</button>
+</div>
+
+<div id="popup" class="popup">
+  <h2 id="resultText">You Won 🎉</h2>
+</div>
+
+<script>
+let wheel = document.getElementById("wheel");
+let popup = document.getElementById("popup");
+let resultText = document.getElementById("resultText");
+
+// Fixed Reward Pattern
+let rewards = [1,3,5,1,2,3,5,2,1,1,1,1];
+
+// Load index from storage
+let currentIndex = localStorage.getItem("spinIndex");
+if(currentIndex === null){
+  currentIndex = 0;
+}else{
+  currentIndex = parseInt(currentIndex);
+}
+
+function spinWheel(){
+  popup.classList.remove("show");
+
+  let randomDegree = Math.floor(4000 + Math.random() * 3000);
+
+  let reward = rewards[currentIndex];
+
+  currentIndex++;
+  if(currentIndex >= rewards.length){
+    currentIndex = 0;
+  }
+
+  // Save index
+  localStorage.setItem("spinIndex", currentIndex);
+
+  wheel.style.transform = "rotate(" + randomDegree + "deg)";
+
+  setTimeout(()=>{
+    resultText.innerText = "You Won " + reward + " Coins 🎉";
+    popup.classList.add("show");
+  },5000);
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuriX Pro Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  background: radial-gradient(circle at top,#1c1c1c,#0a0a0a 70%);
+  color:white;
+  overflow-x:hidden;
+}
+
+/* Glow Effect */
+body::before{
+  content:"";
+  position:fixed;
+  width:500px;height:500px;
+  background:gold;
+  filter:blur(160px);
+  opacity:0.12;
+  top:-150px;right:-150px;
+  animation:float 6s infinite alternate;
+}
+@keyframes float{
+  from{transform:translateY(0);}
+  to{transform:translateY(50px);}
+}
+
+/* Sidebar */
+.sidebar{
+  width:260px;
+  height:100vh;
+  background:rgba(0,0,0,0.6);
+  backdrop-filter:blur(20px);
+  position:fixed;
+  padding:40px 25px;
+  border-right:1px solid rgba(255,215,0,0.2);
+}
+
+.logo{
+  font-size:24px;
+  font-weight:700;
+  background:linear-gradient(45deg,gold,#ffcc00);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  margin-bottom:50px;
+}
+
+.menu a{
+  display:block;
+  padding:14px;
+  margin-bottom:12px;
+  text-decoration:none;
+  color:#bbb;
+  border-radius:10px;
+  transition:0.3s;
+}
+
+.menu a:hover{
+  background:linear-gradient(45deg,gold,#ffcc00);
+  color:black;
+  font-weight:600;
+}
+
+/* Main */
+.main{
+  margin-left:260px;
+  padding:40px;
+}
+
+/* Topbar */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:40px;
+}
+
+.user{
+  background:rgba(255,215,0,0.1);
+  padding:10px 18px;
+  border-radius:30px;
+}
+
+/* Cards */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:25px;
+}
+
+.card{
+  background:rgba(255,255,255,0.05);
+  padding:35px;
+  border-radius:20px;
+  backdrop-filter:blur(25px);
+  border:1px solid rgba(255,215,0,0.25);
+  transition:0.4s;
+  box-shadow:0 0 30px rgba(255,215,0,0.1);
+}
+
+.card:hover{
+  transform:translateY(-6px);
+  box-shadow:0 0 45px rgba(255,215,0,0.4);
+}
+
+.card h3{
+  font-size:15px;
+  color:#aaa;
+  margin-bottom:12px;
+}
+
+.card .value{
+  font-size:34px;
+  font-weight:700;
+  color:gold;
+}
+
+/* Button */
+.btn{
+  margin-top:18px;
+  padding:12px 22px;
+  border:none;
+  background:linear-gradient(45deg,gold,#ffcc00);
+  color:black;
+  font-weight:600;
+  border-radius:30px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.btn:hover{
+  transform:scale(1.05);
+}
+
+.btn:disabled{
+  background:gray;
+  cursor:not-allowed;
+}
+
+/* Timer */
+.timer{
+  margin-top:10px;
+  font-size:13px;
+  color:#ccc;
+}
+
+/* History */
+.history{
+  margin-top:50px;
+}
+
+.history-item{
+  padding:14px;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+  color:#ccc;
+  font-size:14px;
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">AuriX Coin</div>
+  <div class="menu">
+    <a href="#">Dashboard</a>
+    <a href="Earn.html">Earn</a>
+    <a href="mining.html">mining ⛏️</a>
+    <a href="kyc.html" class="menu-item">KYC Verification 🆔</a>
+    <a href="withdraw.html">Withdraw 📤</a>
+    <a href="history.html">Transaction History 📊</a>
+    <a href="terms.html">Terms & Conditions📜</a>
+    <a href="settings.html">setting</a>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <h2>Dashboard</h2>
+    <div class="user" id="username">👤</div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <h3>Total Balance</h3>
+      <div class="value" id="balance">0</div>
+      <button class="btn" id="earnBtn">Claim Daily 2 Coins</button>
+      <div class="timer" id="timerText"></div>
+    </div>
+
+    <div class="card">
+      <h3>Referral Bonus</h3>
+      <div class="value" id="referral">0</div>
+    </div>
+
+    <div class="card">
+      <h3>Withdrawable</h3>
+      <div class="value" id="withdrawable">0</div>
+    </div>
+  </div>
+
+  <div class="history">
+    <h3 style="margin-bottom:15px;">Recent Transactions</h3>
+    <div id="historyList"></div>
+  </div>
+
+</div>
+
+<script type="module">
+
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, doc, setDoc, updateDoc, increment, onSnapshot, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  
+  const firebaseConfig = {
+    apiKey: "AIzaSyACkeZIRBAJ392wrFHZpN5tY3Ea2lHjcj4",
+    authDomain: "aurix-a7182.firebaseapp.com",
+    projectId: "aurix-a7182"
+  };
+  
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  
+  const balanceEl = document.getElementById("balance");
+  const referralEl = document.getElementById("referral");
+  const withdrawableEl = document.getElementById("withdrawable");
+  const earnBtn = document.getElementById("earnBtn");
+  
+  let timerInterval;
+
+function startTimer(endTime){
+
+  earnBtn.disabled = true;
+
+  if(timerInterval) clearInterval(timerInterval);
+
+  timerInterval = setInterval(()=>{
+
+    const distance = endTime - Date.now();
+
+    if(distance <= 0){
+      clearInterval(timerInterval);
+      earnBtn.disabled = false;
+      document.getElementById("timerText").innerText = "You can claim now!";
+      return;
+    }
+
+    const hours = Math.floor(distance/(1000*60*60));
+    const minutes = Math.floor((distance%(1000*60*60))/(1000*60));
+    const seconds = Math.floor((distance%(1000*60))/1000);
+
+    document.getElementById("timerText").innerText =
+      "Next reward in " + hours + "h " + minutes + "m " + seconds + "s";
+
+  },1000);
+}
+  onAuthStateChanged(auth, async (user) => {
+  
+    if(!user){
+      window.location.href = "index.html";
+      return;
+    }
+  
+    const userRef = doc(db,"users",user.uid);
+  
+    const snap = await getDoc(userRef);
+
+    if(!snap.exists()){
+  await setDoc(userRef,{
+    username: "User",
+    earningCoins: 0,
+    referralBonus: 0,
+    lastClaimTime: 0
+  });
+}
+  
+onSnapshot(userRef,(snap)=>{
+
+if(!snap.exists()) return;
+
+const data = snap.data();
+
+// ✅ ADD THIS
+const usernameEl = document.getElementById("username");
+usernameEl.innerText = "👤 " + (data.username || "User");
+
+const earning = data?.earningCoins || 0;
+const referral = data?.referralBonus || 0;
+
+balanceEl.innerText = earning + referral;
+referralEl.innerText = referral;
+withdrawableEl.innerText = earning;
+
+const lastClaim = data.lastClaimTime || 0;
+const oneDay = 24 * 60 * 60 * 1000;
+
+if(Date.now() - lastClaim < oneDay){
+    earnBtn.disabled = true;
+    startTimer(lastClaim + oneDay);
+} else {
+    earnBtn.disabled = false;
+    document.getElementById("timerText").innerText = "You can claim now!";
+}
+
+});
+
+
+// 🔥 Button Click Logic (Outside onSnapshot)
+
+earnBtn.addEventListener("click", async () => {
+
+const snap = await getDoc(userRef);
+const data = snap.data();
+
+const now = Date.now();
+const lastClaim = data.lastClaimTime || 0;
+const oneDay = 24 * 60 * 60 * 1000;
+
+if(now - lastClaim < oneDay){
+    alert("You can claim only once in 24 hours!");
+    return;
+}
+
+await updateDoc(userRef,{
+    earningCoins: (data.earningCoins || 0) + 1,
+    lastClaimTime: now
+});
+
+}); 
+
+  
+    earnBtn.addEventListener("click", async ()=>{
+
+const snap = await getDoc(userRef);
+const data = snap.data();
+
+const now = Date.now();
+const lastClaim = data.lastClaimTime || 0;
+const oneDay = 24*60*60*1000;
+
+if(now - lastClaim < oneDay){
+  alert("You can claim only once in 24 hours!");
+  return;
+}
+
+await updateDoc(userRef,{
+  earningCoins: increment(2),
+  lastClaimTime: now
+});
+
+});
+  
+  });
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+
+  await signOut(auth);
+  window.location.href = "index.html";
+
+}); 
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terms & Conditions</title>
+
+<style>
+body{
+  margin:0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  color:white;
+  padding:20px;
+}
+
+.container{
+  max-width:800px;
+  margin:auto;
+  background: rgba(255,255,255,0.08);
+  padding:25px;
+  border-radius:15px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 25px rgba(0,0,0,0.4);
+}
+
+h1{
+  text-align:center;
+  margin-bottom:20px;
+}
+
+h3{
+  margin-top:20px;
+  color:gold;
+}
+
+p{
+  line-height:1.6;
+}
+
+.back-btn{
+  position:fixed;
+  top:20px;
+  right:20px;
+  padding:8px 15px;
+  background:gold;
+  border:none;
+  border-radius:20px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.agree-section{
+  margin-top:25px;
+  text-align:center;
+}
+
+.agree-section input{
+  margin-right:8px;
+}
+
+.continue-btn{
+  margin-top:15px;
+  padding:10px 20px;
+  border:none;
+  border-radius:25px;
+  background:gray;
+  color:white;
+  cursor:not-allowed;
+  font-weight:bold;
+}
+
+.continue-btn.active{
+  background:gold;
+  color:black;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<button class="back-btn" onclick="window.location.href='dashboard.html'">
+  ← Dashboard
+</button>
+
+<div class="container">
+  <h1>Terms & Conditions</h1>
+
+  <h3>1. Acceptance of Terms</h3>
+  <p>By registering on this platform, you agree to follow all rules and policies mentioned here.</p>
+
+  <h3>2. User Account</h3>
+  <p>Users must provide accurate information. Multiple or fake accounts are strictly prohibited.</p>
+
+  <h3>3. KYC Verification</h3>
+  <p>KYC details must be genuine. Fake information may result in account suspension.</p>
+
+  <h3>4. Earnings & Rewards</h3>
+  <p>Rewards depend on platform rules. The company can modify reward rates anytime.</p>
+
+  <h3>5. Referral Program</h3>
+  <p>Self-referral and misuse of the referral system are not allowed.</p>
+
+  <h3>6. Withdrawals</h3>
+  <p>Minimum withdrawal amount must be reached. Processing may take 3–7 working days.</p>
+
+  <h3>Disclaimer</h3>
+  <p>This platform does not guarantee fixed income. Earnings depend on user activity and platform policies.</p>
+
+  <div class="agree-section">
+    <label>
+      <input type="checkbox" id="agreeCheckbox">
+      I agree to the Terms & Conditions
+    </label>
+    <br>
+    <button id="continueBtn" class="continue-btn" disabled>
+      Continue
+    </button>
+  </div>
+
+</div>
+
+<script>
+const checkbox = document.getElementById("agreeCheckbox");
+const continueBtn = document.getElementById("continueBtn");
+
+checkbox.addEventListener("change", function(){
+  if(this.checked){
+    continueBtn.disabled = false;
+    continueBtn.classList.add("active");
+  } else {
+    continueBtn.disabled = true;
+    continueBtn.classList.remove("active");
+  }
+});
+
+continueBtn.addEventListener("click", function(){
+  localStorage.setItem("termsAccepted", "yes"); // ✅ Save kar raha hai
+  window.location.href = "dashboard.html";
+});
+</script>
+
+</body>
+</html>
